@@ -789,7 +789,7 @@ class Solver():
 		dt = np.real(dt)
 		if len(self.r[self.active]) > 0 and len(self.v[self.active]) > 0:
 			self.r[self.active] += self.v[self.active] * dt
-			self.r_prog += self.v_prog * dt
+		self.r_prog += self.v_prog * dt
 			# self.MakePeriodic()
 
 
@@ -818,94 +818,168 @@ class Solver():
 		return acc
 
 
-
 	def ComputeAcc3D(self, phi, r):
 		"""
-		compute the 3D acceleration for the corpuscular particles given a potential
+		Compute the acceleration at particle positions using
+		trilinear interpolation on a periodic, cell-centred grid.
 
-		:phi: array-like, the potential
+		Parameters
+		----------
+		phi : array-like, (N, N, N)
+			Gravitational potential on the grid.
+		r : array-like, (n_particles, 3)
+			Absolute particle positions.
 
-		:return: array-like, [np, D] acceleration
+		Returns
+		-------
+		acc : array-like, (n_particles, 3)
+			Gravitational acceleration at particle positions.
 		"""
-		N = self.N
-		r = self.GetPeriodicR(r)
-		dx = self.dx
-		L = self.L
 
 		np = np_
 		if CUPY_IMPORTED and self.gpu:
 			np = cp
 
-		acc = np.zeros(r.shape)  
-		ijk = np.floor((r + L/2.) / dx).astype(int) # [n_particles, [i,j,k]]\
-		ijk %= N
+		N = self.N
+		dx = self.dx
+		L = self.L
 
-		x = dx*(.5+np.arange(-1*N//2, N//2))
+		# Apply periodic boundary conditions
+		r = self.GetPeriodicR(r)
 
-		for i in range(self.D):
-			axis_ = i 
-			gradPhi = mu.gradient_1D(phi, dx, axis_, gpu = self.gpu, padded= self.padded)
+		# Fractional grid coordinates (cell-centred grid)
+		q = (r + L / 2.) / dx - 0.5
 
-			# i,j,k
-			f1 = 1 - np.abs(x[ijk[:,0]] - r[:,0])/dx
-			f2 = 1 - np.abs(x[ijk[:,1]] - r[:,1])/dx
-			f3 = 1 - np.abs(x[ijk[:,2]] - r[:,2])/dx
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+		# Lower grid indices and fractional offsets
+		i0 = np.floor(q).astype(int)
+		f = q - i0
 
-			# i+1,j,k
-			f1 = 1. - f1 # dx
-			ijk[:,0] += 1
-			ijk[:,0] %= N
+		# Periodic indices of lower and upper corners
+		i0 %= N
+		i1 = (i0 + 1) % N
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+		# Interpolation weights
+		indices = (i0, i1)
+		weights = (1.0 - f, f)
 
-			# i+1,j+1,k
-			f2 = 1. - f2 # tx
-			ijk[:,1] += 1
-			ijk[:,1] %= N
+		acc = np.zeros(r.shape)
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+		# Loop over acceleration components
+		for axis in range(3):
 
-			# i,j+1,k
-			f1 = 1. - f1
-			ijk[:,0] -= 1
-			ijk[:,0] %= N
+			gradPhi = mu.gradient_1D(
+				phi, dx, axis,
+				gpu=self.gpu,
+				padded=self.padded
+			)
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+			# Trilinear interpolation over all eight corners
+			for a in range(2):
+				for b in range(2):
+					for c in range(2):
 
-			# i,j+1,k+1
-			f3 = 1. - f3
-			ijk[:,2] += 1
-			ijk[:,2] %= N
+						ix = indices[a][:, 0]
+						iy = indices[b][:, 1]
+						iz = indices[c][:, 2]
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+						wx = weights[a][:, 0]
+						wy = weights[b][:, 1]
+						wz = weights[c][:, 2]
 
-			# i,j,k+1
-			f2 = 1. - f2
-			ijk[:,1] -= 1
-			ijk[:,1] %= N
+						acc[:, axis] -= (
+							gradPhi[ix, iy, iz] * wx * wy * wz
+						)
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+		return acc
 
-			# i+1,j,k+1
-			f1 = 1. - f1
-			ijk[:,0] += 1
-			ijk[:,0] %= N
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+	# def ComputeAcc3D(self, phi, r):
+	# 	"""
+	# 	compute the 3D acceleration for the corpuscular particles given a potential
 
-			# i+1,j+1,k+1
-			f2 = 1. - f2
-			ijk[:,1] += 1
-			ijk[:,1] %= N
+	# 	:phi: array-like, the potential
 
-			acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+	# 	:return: array-like, [np, D] acceleration
+	# 	"""
+	# 	N = self.N
+	# 	r = self.GetPeriodicR(r)
+	# 	dx = self.dx
+	# 	L = self.L
 
-			ijk[:,0] -= 1
-			ijk[:,1] -= 1
-			ijk[:,2] -= 1
+	# 	np = np_
+	# 	if CUPY_IMPORTED and self.gpu:
+	# 		np = cp
 
-		return -1*acc
+	# 	acc = np.zeros(r.shape)  
+	# 	ijk = np.floor((r + L/2.) / dx).astype(int) # [n_particles, [i,j,k]]\
+	# 	ijk %= N
+
+	# 	x = dx*(.5+np.arange(-1*N//2, N//2))
+
+	# 	for i in range(self.D):
+	# 		axis_ = i 
+	# 		gradPhi = mu.gradient_1D(phi, dx, axis_, gpu = self.gpu, padded= self.padded)
+
+	# 		# i,j,k
+	# 		f1 = 1 - np.abs(x[ijk[:,0]] - r[:,0])/dx
+	# 		f2 = 1 - np.abs(x[ijk[:,1]] - r[:,1])/dx
+	# 		f3 = 1 - np.abs(x[ijk[:,2]] - r[:,2])/dx
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i+1,j,k
+	# 		f1 = 1. - f1 # dx
+	# 		ijk[:,0] += 1
+	# 		ijk[:,0] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i+1,j+1,k
+	# 		f2 = 1. - f2 # tx
+	# 		ijk[:,1] += 1
+	# 		ijk[:,1] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i,j+1,k
+	# 		f1 = 1. - f1
+	# 		ijk[:,0] -= 1
+	# 		ijk[:,0] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i,j+1,k+1
+	# 		f3 = 1. - f3
+	# 		ijk[:,2] += 1
+	# 		ijk[:,2] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i,j,k+1
+	# 		f2 = 1. - f2
+	# 		ijk[:,1] -= 1
+	# 		ijk[:,1] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i+1,j,k+1
+	# 		f1 = 1. - f1
+	# 		ijk[:,0] += 1
+	# 		ijk[:,0] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		# i+1,j+1,k+1
+	# 		f2 = 1. - f2
+	# 		ijk[:,1] += 1
+	# 		ijk[:,1] %= N
+
+	# 		acc[:,i] += gradPhi[ijk[:,0],ijk[:,1],ijk[:,2]]*f1*f2*f3
+
+	# 		ijk[:,0] -= 1
+	# 		ijk[:,1] -= 1
+	# 		ijk[:,2] -= 1
+
+	# 	return -1*acc
 
 	def ComputeAcc2D(self, phi):
 		"""
