@@ -32,7 +32,7 @@ usys.G = G.to(u.kpc**3 / (u.Msun * u.Myr**2)).value
 
 ### sim config params
 simName = "control_back_run2"
-dataDir = "/nesi/nobackup/uoa00461/aebe644/FDM_streams/"
+# dataDir = "/nesi/nobackup/uoa00461/aebe644/FDM_streams/"
 N = 256
 D = 3
 data_drops = 100
@@ -108,8 +108,8 @@ def SetICs():
 
     s.r_prog = np.zeros((1,3))
     s.v_prog = np.zeros((1,3))
-    s.r_prog[0] = np.load(s.dataDir + "r_prog1.npy")[-1]
-    s.v_prog[0] = np.load(s.dataDir + "v_prog1.npy")[-1]
+    s.r_prog[0] = np.load("r_prog1.npy")[-1]
+    s.v_prog[0] = np.load("v_prog1.npy")[-1]
 
     # initialize dynamic variables
     s.set_K()
