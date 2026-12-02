@@ -34,7 +34,7 @@ usys.G = G.to(u.kpc**3 / (u.Msun * u.Myr**2)).value
 
 ### sim config params
 simName = "control_forwards_run2"
-dataDir = "/nesi/nobackup/uoa00461/aebe644/FDM_streams/"
+# dataDir = "/nesi/nobackup/uoa00461/aebe644/FDM_streams/"
 refSim = "control_back_run2"
 N = 256
 D = 3
@@ -59,7 +59,7 @@ n_streams = 64
 
 def SetICs():
     s = solver.Solver()
-    s.dataDir = dataDir
+    # s.dataDir = dataDir
 
     # sim params
     s.simName = simName
