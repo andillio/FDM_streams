@@ -38,7 +38,7 @@ simName = "control_forwards_run2"
 refSim = "control_back_run2"
 N = 256
 D = 3
-data_drops = 20
+data_drops = 100
 cf = .1
 L = 25/ np.sqrt(3) 
 dx = L / N
@@ -101,8 +101,8 @@ def SetICs():
     s.v = np.zeros( (N_stars, 3) )
     s.active = np.full(N_stars, False)
 
-    s.r[-1] = s.r_prog[0]
-    s.v[-1] = s.v_prog[0]
+    # s.r[-1] = s.r_prog[0]
+    # s.v[-1] = s.v_prog[0]
     s.active[-1] = True
 
     # set temperature and orbit info
