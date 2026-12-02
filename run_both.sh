@@ -3,9 +3,9 @@
 set -e
 
 echo "Starting backward simulation..."
-python dataRun_m1_back.py
+python bakIntegrateControl.py
 
 echo "Starting forward simulation..."
-python dataRun_m1_forward.py
+python forwardIntegrateControl.py
 
 echo "Both simulations completed."
