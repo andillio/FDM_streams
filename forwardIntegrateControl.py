@@ -21,7 +21,7 @@ import sysUtils as su
 import sys
 sys.path.insert(1, 'Solvers')
 # import solverExplicitProg as solver
-import solverRelease as solver
+import solverRelease_v2 as solver
 import scipy.stats as sp2
 import streamsculptor
 from streamsculptor import potential
@@ -38,7 +38,7 @@ simName = "control_forwards_run2"
 refSim = "control_back_run2"
 N = 256
 D = 3
-data_drops = 100
+data_drops = 20
 cf = .1
 L = 25/ np.sqrt(3) 
 dx = L / N
@@ -90,16 +90,15 @@ def SetICs():
     N_stars = int(1e4) + 1
     s.np = N_stars
 
-    s.psi = np.load(s.dataDir + f"{refSim}/psi/drop100.npy")
+    s.psi = np.load(s.dataDir + f"{refSim}/psi/drop20.npy")
     s.t_stars = np.linspace(0,3500,5000)
-    s.r_prog = np.zeros((1,3))
-    s.v_prog = np.zeros((1,3))
-    s.r_prog[0] = np.load(s.dataDir + f"{refSim}/r_prog.npy")[-1]
-    s.v_prog[0] = np.load(s.dataDir + f"{refSim}/v_prog.npy")[-1]
-
     s.r = np.zeros( (N_stars, 3) )
     s.v = np.zeros( (N_stars, 3) )
     s.active = np.full(N_stars, False)
+
+    s.r[-1] = np.load(s.dataDir + f"{refSim}/r_prog.npy")[-1]
+    s.v[-1] = np.load(s.dataDir + f"{refSim}/v_prog.npy")[-1]
+    s.active[-1] = True
 
     # s.r[-1] = s.r_prog[0]
     # s.v[-1] = s.v_prog[0]
