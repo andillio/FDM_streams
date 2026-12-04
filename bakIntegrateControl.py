@@ -31,7 +31,7 @@ usys = UnitSystem(u.kpc, u.Myr, u.Msun, u.radian)
 usys.G = G.to(u.kpc**3 / (u.Msun * u.Myr**2)).value
 
 ### sim config params
-simName = "control_back_run2"
+simName = "control_back_run3"
 # dataDir = "/nesi/nobackup/uoa00461/aebe644/FDM_streams/"
 N = 256
 D = 3

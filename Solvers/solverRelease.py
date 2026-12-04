@@ -58,7 +58,7 @@ class Perturbation:
 		xyz = (xyz + self.L / 2.0) % self.L - self.L / 2.0
 
 		# Convert physical position to fractional grid coordinates
-		q = (xyz + self.L / 2.0) / self.dx
+		q = (xyz + self.L / 2.0) / self.dx - 0.5
 
 		i0 = jnp.floor(q).astype(jnp.int32)
 		f = q - i0
@@ -1106,14 +1106,16 @@ class Solver():
 				self.psi *= np.exp(-1j*dt*\
 	            	np.einsum("i,j->ij",1./self.hbar_, phi))
 		if not(self.np is None) and self.np > 0:
-			acc = self.ComputeAcc(phi, self.r[self.active] + self.r_prog[0]) # force from field
-			acc_prog = self.GetForceAtPosition(self.r_prog
-				, float(self.T) ) # force from external
-			acc_prog += self.ComputeAcc(phi, self.r_prog) # force from field
-			
-			acc[:] -= acc_prog[0]
-			acc += self.GetForceAtPosition(self.r[self.active] + self.r_prog[0]
+			acc_FDM = self.ComputeAcc(phi, self.r[self.active] + self.r_prog[0]) # force from field
+			acc_MW = self.GetForceAtPosition(self.r[self.active] + self.r_prog[0]
 				, float(self.T) ) # relative external force compared to prog ref frame
+			
+			acc_prog_FDM = self.ComputeAcc(phi, self.r_prog) # force from field
+			acc_prog_MW = self.GetForceAtPosition(self.r_prog
+				, float(self.T) ) # force from external
+			acc_prog = acc_prog_FDM + acc_prog_MW
+			
+			acc -= ( (acc_FDM - acc_prog_FDM[0]) + (acc_MW - acc_prog_MW[0]) )
 			
 			self.v[self.active] += acc*dt.real
 			self.v_prog += acc_prog*dt.real

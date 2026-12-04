@@ -520,8 +520,15 @@ class Solver():
 
 	def StripStar(self):
 		# we need to get the interp the progenitor location and velocity
-		r_prog_current = jax.dlpack.from_dlpack(self.r[-1])
-		v_prog_current = jax.dlpack.from_dlpack(self.v[-1])
+		# r_prog_current = jax.dlpack.from_dlpack(self.r[-1])
+		# v_prog_current = jax.dlpack.from_dlpack(self.v[-1])
+		r_prog_current = jax.dlpack.from_dlpack(
+			self.r[-1].copy()
+		)
+
+		v_prog_current = jax.dlpack.from_dlpack(
+			self.v[-1].copy()
+		)
 		T = float(self.T)
 
 		new_star_info = self.stream_progenitor_release_model(
