@@ -20,7 +20,7 @@ import sysUtils as su
 import sys
 sys.path.insert(1, 'Solvers')
 # import solverExplicitProg as solver
-import solverRelease as solver
+import solverRelease_v2 as solver
 import scipy.stats as sp2
 import streamsculptor
 from streamsculptor import potential
@@ -32,10 +32,10 @@ usys = UnitSystem(u.kpc, u.Myr, u.Msun, u.radian)
 usys.G = G.to(u.kpc**3 / (u.Msun * u.Myr**2)).value
 
 ### sim config params
-seed_ = 4
+seed_ = 5
 np.random.seed(seed_)
-simName = f"dataRun_m22=0_8_forward_run{seed_}"
-refSim = f"dataRun_m22=0_8_back_run{seed_}"
+simName = f"dataRun3_m22=1_forward_run{seed_}"
+refSim = f"dataRun3_m22=1_back_run{seed_}"
 N = 320
 D = 3
 data_drops = 20
@@ -43,7 +43,7 @@ cf = .1
 L = 25/ np.sqrt(3) 
 dx = L / N
 nf = 1
-m22 = np.array([0.8001])
+m22 = np.array([1])
 rhoDM = 1e7
 Mtot = rhoDM * L**3
 C = au.G*4*np.pi
@@ -84,7 +84,7 @@ def SetICs():
 
 	s.set_K()
 
-	N_stars = int(1e4)
+	N_stars = int(1e4) + 1
 	s.np = N_stars
 	
 	s.psi = np.load(f"Data/{refSim}/psi/drop20.npy")
