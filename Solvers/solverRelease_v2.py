@@ -459,7 +459,7 @@ class Solver():
 		dt_array[2] = dt_potential
 
 		if debug:
-			return str(dt_array)
+			print(str(dt_array))
 
 		return np.min(dt_array)
 
