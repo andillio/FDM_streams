@@ -670,6 +670,7 @@ class Solver():
 		rs = self.pot_MW.r_s_halo
 		Ms = self.pot_MW.m_halo
 		rho_s = Ms / (4. * np.pi * rs**3)
+		print(rs, rho_s)
 
 		# rs = 20.
 		# rho_s = 8.5e6 
