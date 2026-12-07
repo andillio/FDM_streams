@@ -416,7 +416,7 @@ class Solver():
 		return rval
 
 
-	def get_dt(self, T_remaining, Vmax = None, debug = False):
+	def get_dt(self, T_remaining, Vmax = None, debug = True):
 		"""
 		calculate the timestep
 

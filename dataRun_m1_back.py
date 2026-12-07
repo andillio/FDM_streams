@@ -110,7 +110,7 @@ def SetICs():
 	print(s.r_prog)
 	print(s.v_prog)
 	print(np.load(s.dataDir + "r_prog1.npy")[-1])
-	print(np.load(np.load(s.dataDir + "v_prog1.npy"))[-1] )
+	print(np.load(s.dataDir + "v_prog1.npy")[-1] )
 
 	# initialize dynamic variables
 	s.set_K()
