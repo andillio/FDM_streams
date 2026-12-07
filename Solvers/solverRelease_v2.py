@@ -667,8 +667,12 @@ class Solver():
 		r_prog = self.r[-1]
 		R = np.sqrt(np.sum(np.abs(r_prog)**2))
 
-		rs = 20.
-		rho_s = 8.5e6 
+		rs = s.pot_MW.r_s_halo
+		Ms = s.pot_MW.m_halo
+		rho_s = Ms / (4. * np.pi * rs**3)
+
+		# rs = 20.
+		# rho_s = 8.5e6 
 		Mtot = au.NFW(R, rs, rho_s) * self.L**3
 		for i in range(self.nf):		
 			self.psi[i] /= np.sqrt(np.sum(np.abs(self.psi[i])**2)*self.dx**3)
