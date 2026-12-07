@@ -103,14 +103,14 @@ def SetICs():
 	s.hbar_ = au.h_tilde(m22)
 	s.pot_MW = potential.GalaMilkyWayPotential(units=usys)
 
-	s.r_prog = np.zeros((1,3))
-	s.v_prog = np.zeros((1,3))
-	s.r_prog[0] = np.load(s.dataDir + "r_prog2.npy")
-	s.v_prog[0] = np.load(s.dataDir + "v_prog2.npy")
-	print(s.r_prog)
-	print(s.v_prog)
-	print(np.load(s.dataDir + "r_prog1.npy")[-1])
-	print(np.load(s.dataDir + "v_prog1.npy")[-1] )
+	# s.r_prog = np.zeros((1,3))
+	# s.v_prog = np.zeros((1,3))
+	# s.r_prog[0] = np.load(s.dataDir + "r_prog2.npy")
+	# s.v_prog[0] = np.load(s.dataDir + "v_prog2.npy")
+	# print(s.r_prog)
+	# print(s.v_prog)
+	# print(np.load(s.dataDir + "r_prog1.npy")[-1])
+	# print(np.load(s.dataDir + "v_prog1.npy")[-1] )
 
 	# initialize dynamic variables
 	s.set_K()
@@ -120,6 +120,8 @@ def SetICs():
 	s.np = N_stars
 	s.r = np.zeros( (N_stars, 3) )
 	s.v = np.zeros( (N_stars, 3) )
+	s.r[0] = np.load(s.dataDir + "r_prog2.npy")
+	s.v[0] = np.load(s.dataDir + "v_prog2.npy")
 	s.active = np.full(N_stars, True)
 
 	s.AlterAmp()

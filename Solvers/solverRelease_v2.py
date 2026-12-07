@@ -416,7 +416,7 @@ class Solver():
 		return rval
 
 
-	def get_dt(self, T_remaining, Vmax = None, debug = True):
+	def get_dt(self, T_remaining, Vmax = None, debug = False):
 		"""
 		calculate the timestep
 
@@ -675,7 +675,7 @@ class Solver():
 		# rs = 20.
 		# rho_s = 8.5e6 
 		Mtot = au.NFW(R, rs, rho_s) * self.L**3
-		print(rs, rho_s, Mtot)
+		# print(rs, rho_s, Mtot)
 		for i in range(self.nf):		
 			self.psi[i] /= np.sqrt(np.sum(np.abs(self.psi[i])**2)*self.dx**3)
 			self.psi[i,:,:,:] *= np.sqrt(Mtot*self.f_fdm) 
