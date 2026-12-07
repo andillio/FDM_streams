@@ -667,8 +667,8 @@ class Solver():
 		r_prog = self.r[-1]
 		R = np.sqrt(np.sum(np.abs(r_prog)**2))
 
-		rs = s.pot_MW.r_s_halo
-		Ms = s.pot_MW.m_halo
+		rs = self.pot_MW.r_s_halo
+		Ms = self.pot_MW.m_halo
 		rho_s = Ms / (4. * np.pi * rs**3)
 
 		# rs = 20.
